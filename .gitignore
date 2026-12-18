@@ -1,0 +1,8 @@
+bin/
+internal/webembed/dist/*
+!internal/webembed/dist/.gitkeep
+web/node_modules/
+web/dist/
+*.db
+*.db-wal
+*.db-shm
