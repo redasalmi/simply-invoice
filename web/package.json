@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "build:server": "make -C .. build",
+    "test:tear": "pnpm build:server && SIMPLY_INVOICE_BIN=../bin/simply-invoice tear test --runs 200",
+    "test:regressions": "pnpm build:server && bun test --preload @anomaly/tear/bun/preload test/regressions",
+    "test:pins:check": "tear export --pins --runner bun --check"
   },
   "dependencies": {
     "@kobalte/core": "^2.1.1",
@@ -23,6 +27,7 @@
     "valibot": "^1.6.0"
   },
   "devDependencies": {
+    "@anomaly/tear": "^0.4.0",
     "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "oxfmt": "^0.83.0",

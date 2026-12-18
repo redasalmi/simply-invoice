@@ -76,6 +76,10 @@ func TestBuildServerNetworkConfig(t *testing.T) {
 			if !slices.Contains(origins, tc.wantOrigin) {
 				t.Fatalf("allowedOrigins %v missing %q", origins, tc.wantOrigin)
 			}
+			wantBoundOrigin := "http://" + tc.boundAddr
+			if !slices.Contains(origins, wantBoundOrigin) {
+				t.Fatalf("allowedOrigins %v missing bound origin %q", origins, wantBoundOrigin)
+			}
 			if tc.wantExtraAllow != "" && !slices.Contains(origins, tc.wantExtraAllow) {
 				t.Fatalf("allowedOrigins %v missing dev origin %q", origins, tc.wantExtraAllow)
 			}

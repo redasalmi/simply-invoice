@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "runner": "bun",
+  "outDir": "test/regressions",
+  "pins": [
+    {
+      "id": "api-204-no-content",
+      "kind": "property",
+      "file": "test/api.tear.ts",
+      "token": "tpbt1_VFBCVAEBkh-z2byubc0BAAUJAAAAALZpmqw",
+      "test": "api-fetch-contract"
+    },
+    {
+      "id": "api-form-data-content-type",
+      "kind": "property",
+      "file": "test/api.tear.ts",
+      "token": "tpbt1_VFBCVAEB1vbgYTnIFL8BAAMJAAAAABWzgNY",
+      "test": "api-fetch-contract"
+    },
+    {
+      "id": "api-null-error-fields",
+      "kind": "property",
+      "file": "test/api.tear.ts",
+      "token": "tpbt1_VFBCVAEBAxkeFdZKI4UBAAcJAAAAAM3ODu8",
+      "test": "api-fetch-contract"
+    },
+    {
+      "id": "api-url-params-content-type",
+      "kind": "property",
+      "file": "test/api.tear.ts",
+      "token": "tpbt1_VFBCVAEBsxiADk5zZUMBAAQJAAAAABA8C0Y",
+      "test": "api-fetch-contract"
+    },
+    {
+      "id": "go-double-slash-api-path",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEBxCHC0aNX9EABAAATAAAAAgECAAYTAErMrGM",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "go-gitkeep-404",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEBsxiADk5zZUMBAAATAAAAAgECABITABobC8E",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "go-head-content-length",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEBrRWyGHg5Xm4BAA8TAAAAAQACAILQIk8",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "go-health-wrong-method-405",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEB1vbgYTnIFL8BAAATAAAAAgECAAITAEVll30",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "go-missing-asset-404",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEBAxkeFdZKI4UBAAATAAAAAgECABETACo3Jv0",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "go-wildcard-bound-origin",
+      "kind": "property",
+      "file": "test/server.tear.ts",
+      "token": "tpbt1_VFBCVAEBTklalx0BZzMBAA0TAAAAAQACAK1LfgA",
+      "test": "go-http-contract"
+    },
+    {
+      "id": "theme-unmounted-storage-sync",
+      "kind": "property",
+      "file": "test/theme.tear.ts",
+      "token": "tpbt1_VFBCVAEBrRWyGHg5Xm4DAAoLAAAAAAACCAAAAAAABwgAAAAAJ_6VXw",
+      "test": "theme-sync"
+    }
+  ]
+}

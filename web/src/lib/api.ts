@@ -10,7 +10,7 @@ const ApiErrorEnvelopeSchema = v.object({
   error: v.object({
     code: v.string(),
     message: v.string(),
-    fields: v.optional(v.record(v.string(), v.string())),
+    fields: v.nullish(v.record(v.string(), v.string())),
   }),
 });
 
@@ -44,7 +44,13 @@ export async function apiFetch<
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
   }
-  if (init?.body && !headers.has('Content-Type')) {
+  const isNonJsonBody =
+    init?.body instanceof FormData ||
+    init?.body instanceof URLSearchParams ||
+    init?.body instanceof Blob ||
+    init?.body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(init?.body);
+  if (init?.body != null && !isNonJsonBody && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -62,12 +68,20 @@ export async function apiFetch<
       const raw: unknown = await response.json();
       const parsed = v.safeParse(ApiErrorEnvelopeSchema, raw);
       if (parsed.success) {
-        body = parsed.output.error;
+        body = {
+          code: parsed.output.error.code,
+          message: parsed.output.error.message,
+          fields: parsed.output.error.fields ?? undefined,
+        };
       }
     } catch {
       // Non-JSON error body; keep fallback.
     }
     throw new ApiError(response.status, body);
+  }
+
+  if (response.status === 204 || response.status === 205) {
+    return v.parse(schema, undefined);
   }
 
   const raw: unknown = await response.json();

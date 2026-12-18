@@ -9,6 +9,7 @@ import (
 
 func (s *Server) Routes() http.Handler {
 	r := chi.NewRouter()
+	r.Use(middleware.CleanPath)
 	r.Use(s.logRequests)
 	r.Use(middleware.Recoverer)
 	r.Use(s.localhostGuard)
@@ -16,12 +17,17 @@ func (s *Server) Routes() http.Handler {
 	r.NotFound(s.handleAPINotFound)
 	r.MethodNotAllowed(s.handleMethodNotAllowed)
 
-	r.Route("/api/v1", func(r chi.Router) {
-		r.Get("/health", s.handleHealth)
-		r.HandleFunc("/*", s.handleAPINotFound)
+	r.Route("/api", func(r chi.Router) {
+		r.NotFound(s.handleAPINotFound)
+		r.MethodNotAllowed(s.handleMethodNotAllowed)
+
+		r.Route("/v1", func(r chi.Router) {
+			r.NotFound(s.handleAPINotFound)
+			r.MethodNotAllowed(s.handleMethodNotAllowed)
+
+			r.Get("/health", s.handleHealth)
+		})
 	})
-	r.HandleFunc("/api", s.handleAPINotFound)
-	r.HandleFunc("/api/*", s.handleAPINotFound)
 
 	r.Get("/*", s.handleSPA)
 	r.Head("/*", s.handleSPA)

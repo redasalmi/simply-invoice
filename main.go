@@ -135,6 +135,7 @@ func buildServerNetworkConfig(boundAddr, devOrigin string) (appURL string, allow
 	}
 	allowedOrigins = []string{
 		appURL,
+		"http://" + boundAddr,
 		"http://" + net.JoinHostPort("127.0.0.1", port),
 		"http://" + net.JoinHostPort("localhost", port),
 		"http://" + net.JoinHostPort("::1", port),

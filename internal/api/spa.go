@@ -6,6 +6,7 @@ import (
 	"mime"
 	"net/http"
 	"path"
+	"strconv"
 	"strings"
 )
 
@@ -34,8 +35,16 @@ func (s *Server) handleSPA(w http.ResponseWriter, r *http.Request) {
 
 	cleaned := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
 	if cleaned != "" && cleaned != "." {
+		if isHiddenPath(cleaned) {
+			http.NotFound(w, r)
+			return
+		}
 		if info, err := fs.Stat(s.staticFS, cleaned); err == nil && !info.IsDir() {
 			s.serveEmbeddedFile(w, r, cleaned)
+			return
+		}
+		if cleaned == "assets" || strings.HasPrefix(cleaned, "assets/") {
+			http.NotFound(w, r)
 			return
 		}
 	}
@@ -43,6 +52,7 @@ func (s *Server) handleSPA(w http.ResponseWriter, r *http.Request) {
 	if _, err := fs.Stat(s.staticFS, "index.html"); err != nil {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Length", strconv.Itoa(len(missingFrontendHTML)))
 		w.WriteHeader(http.StatusServiceUnavailable)
 		if r.Method == http.MethodGet {
 			_, _ = io.WriteString(w, missingFrontendHTML)
@@ -51,6 +61,15 @@ func (s *Server) handleSPA(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.serveEmbeddedFile(w, r, "index.html")
+}
+
+func isHiddenPath(cleaned string) bool {
+	for _, seg := range strings.Split(cleaned, "/") {
+		if strings.HasPrefix(seg, ".") {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) serveEmbeddedFile(w http.ResponseWriter, r *http.Request, name string) {
@@ -70,6 +89,7 @@ func (s *Server) serveEmbeddedFile(w http.ResponseWriter, r *http.Request, name 
 		w.Header().Set("Cache-Control", "no-cache")
 	}
 
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
 	w.WriteHeader(http.StatusOK)
 	if r.Method == http.MethodGet {
 		_, _ = w.Write(data)

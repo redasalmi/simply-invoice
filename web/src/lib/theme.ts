@@ -25,15 +25,14 @@ function applyMetaColorScheme(pref: ThemePreference): void {
 }
 
 function readSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined' || !window.matchMedia) {
-    return 'light';
-  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function useTheme() {
-  const [preference, setPreferenceSignal] = createSignal<ThemePreference>(readStoredPreference());
+  const initialPreference = readStoredPreference();
+  const [preference, setPreferenceSignal] = createSignal<ThemePreference>(initialPreference);
   const [systemTheme, setSystemTheme] = createSignal<ResolvedTheme>(readSystemTheme());
+  applyMetaColorScheme(initialPreference);
 
   const setPreference = (next: ThemePreference) => {
     setPreferenceSignal(next);

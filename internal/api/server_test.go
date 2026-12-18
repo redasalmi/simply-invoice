@@ -137,4 +137,71 @@ func TestSPAServingAndFallback(t *testing.T) {
 			t.Fatalf("expected 503, got %d", rec.Code)
 		}
 	})
+
+	t.Run("returns 405 for wrong method on registered API route", func(t *testing.T) {
+		srv := newTestServer(t, fstest.MapFS{})
+		req := httptest.NewRequest(http.MethodPost, "http://127.0.0.1:8080/api/v1/health", strings.NewReader("{}"))
+		req.Header.Set("Origin", "http://127.0.0.1:8080")
+		rec := httptest.NewRecorder()
+		srv.Routes().ServeHTTP(rec, req)
+		if rec.Code != http.StatusMethodNotAllowed {
+			t.Fatalf("expected 405, got %d: %s", rec.Code, rec.Body.String())
+		}
+		var env ErrorEnvelope
+		if err := json.Unmarshal(rec.Body.Bytes(), &env); err != nil {
+			t.Fatalf("decode error json: %v", err)
+		}
+		if env.Error.Code != "method_not_allowed" {
+			t.Fatalf("expected method_not_allowed code, got %q", env.Error.Code)
+		}
+	})
+
+	t.Run("cleans duplicate slashes on API paths", func(t *testing.T) {
+		srv := newTestServer(t, fstest.MapFS{
+			"index.html": {Data: []byte("<html>spa</html>")},
+		})
+		req := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080//api/v1/health", nil)
+		rec := httptest.NewRecorder()
+		srv.Routes().ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200 for //api/v1/health, got %d: %s", rec.Code, rec.Body.String())
+		}
+		if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "application/json") {
+			t.Fatalf("expected json content-type, got %q", ct)
+		}
+	})
+
+	t.Run("returns 404 for missing assets and dotfiles and sets Content-Length on HEAD", func(t *testing.T) {
+		srv := newTestServer(t, fstest.MapFS{
+			"index.html": {Data: []byte("<!doctype html><html><body>app</body></html>")},
+			".gitkeep":   {Data: nil},
+		})
+
+		missingAsset := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080/assets/missing.js", nil)
+		missingRec := httptest.NewRecorder()
+		srv.Routes().ServeHTTP(missingRec, missingAsset)
+		if missingRec.Code != http.StatusNotFound {
+			t.Fatalf("expected 404 for missing asset, got %d", missingRec.Code)
+		}
+
+		gitkeepReq := httptest.NewRequest(http.MethodGet, "http://127.0.0.1:8080/.gitkeep", nil)
+		gitkeepRec := httptest.NewRecorder()
+		srv.Routes().ServeHTTP(gitkeepRec, gitkeepReq)
+		if gitkeepRec.Code != http.StatusNotFound {
+			t.Fatalf("expected 404 for .gitkeep, got %d", gitkeepRec.Code)
+		}
+
+		headReq := httptest.NewRequest(http.MethodHead, "http://127.0.0.1:8080/", nil)
+		headRec := httptest.NewRecorder()
+		srv.Routes().ServeHTTP(headRec, headReq)
+		if headRec.Code != http.StatusOK {
+			t.Fatalf("expected 200 for HEAD /, got %d", headRec.Code)
+		}
+		if headRec.Header().Get("Content-Length") != "44" {
+			t.Fatalf("expected Content-Length 44, got %q", headRec.Header().Get("Content-Length"))
+		}
+		if headRec.Body.Len() != 0 {
+			t.Fatalf("expected empty HEAD body, got %d bytes", headRec.Body.Len())
+		}
+	})
 }
